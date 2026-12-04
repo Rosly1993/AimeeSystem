@@ -102,8 +102,7 @@
             </div>
         </div>
     </div>
-
-    <!-- Request History -->
+<!-- Request History -->
     <div class="col-lg-8">
         <div class="card">
             <div class="card-header">
@@ -115,19 +114,27 @@
                         <tr>
                             <th>Request No.</th>
                             <th>Document & Term</th>
-                            <th>Proof</th>
+                            <th>Clearance Progress</th>
                             <th>Status</th>
-                            <th>Registrar Remarks</th>
+                            <th>Remarks</th>
+                            <th class="text-end">Slip</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($requests)): ?>
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-5 small">
+                                <td colspan="6" class="text-center text-muted py-5 small">
                                     No document requests submitted yet.
                                 </td>
                             </tr>
                         <?php else: ?>
+                            <?php
+                                $pill = static fn(string $s) => match ($s) {
+                                    'Approved' => 'bg-success-subtle text-success border border-success-subtle',
+                                    'Hold'     => 'bg-danger-subtle text-danger border border-danger-subtle',
+                                    default    => 'bg-gold-tint border border-warning-subtle',
+                                };
+                            ?>
                             <?php foreach ($requests as $r): ?>
                                 <tr>
                                     <td>
@@ -137,13 +144,15 @@
                                     <td>
                                         <div class="fw-semibold small"><?= esc($r['document_type']) ?> <span class="text-muted">(x<?= esc($r['copies']) ?>)</span></div>
                                         <div class="text-muted" style="font-size: 0.74rem;">
-                                            <?= ! empty($r['school_year']) ? esc("SY {$r['school_year']} • {$r['semester']} • ") : '' ?>Purpose: <?= esc($r['purpose']) ?>
+                                            <?= ! empty($r['school_year']) ? esc("SY {$r['school_year']} • {$r['semester']}") : '' ?>
                                         </div>
                                     </td>
                                     <td>
-                                        <a href="<?= base_url($r['proof_of_payment']) ?>" target="_blank" class="btn btn-sm btn-light border">
-                                            <i class="bi bi-file-earmark-check text-brand me-1"></i> View
-                                        </a>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <span class="badge <?= $pill($r['teacher_clearance'] ?? 'Pending') ?>" style="font-size: 0.68rem;">Teacher: <?= esc($r['teacher_clearance'] ?? 'Pending') ?></span>
+                                            <span class="badge <?= $pill($r['accounting_clearance'] ?? 'Pending') ?>" style="font-size: 0.68rem;">Acct: <?= esc($r['accounting_clearance'] ?? 'Pending') ?></span>
+                                            <span class="badge <?= $pill($r['registrar_clearance'] ?? 'Pending') ?>" style="font-size: 0.68rem;">Reg: <?= esc($r['registrar_clearance'] ?? 'Pending') ?></span>
+                                        </div>
                                     </td>
                                     <td>
                                         <?php
@@ -151,13 +160,18 @@
                                                 'Released'         => 'bg-success-subtle text-success border border-success-subtle',
                                                 'Ready for Pickup' => 'bg-info-subtle text-info-emphasis border border-info-subtle',
                                                 'Rejected'         => 'bg-danger-subtle text-danger border border-danger-subtle',
-                                                default            => 'bg-gold-tint border border-warning-subtle',
+                                                default            => 'bg-light text-dark border',
                                             };
                                         ?>
                                         <span class="badge rounded-pill <?= $badge ?>"><?= esc($r['status']) ?></span>
                                     </td>
                                     <td class="small text-muted">
-                                        <?= esc($r['registrar_remarks'] ?: '—') ?>
+                                        <?= esc($r['registrar_remarks'] ?: ($r['accounting_remarks'] ?: ($r['teacher_remarks'] ?: '—'))) ?>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="<?= site_url('print/clearance/' . $r['id']) ?>" target="_blank" class="btn btn-sm btn-light border">
+                                            <i class="bi bi-printer text-brand me-1"></i> Slip
+                                        </a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <div class="mb-4">
     <h5 class="fw-bold mb-1" style="letter-spacing: -0.02em;">Academic Setup</h5>
-    <p class="text-muted small mb-0">Configure school years, semesters, Senior High strands, College courses, and class sections.</p>
+    <p class="text-muted small mb-0">Configure school years, semesters, Senior High strands, College courses, class sections, and campus rooms.</p>
 </div>
 
 <div class="row g-4">
@@ -190,6 +190,79 @@
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-sm btn-light border">
                                                 <?= $p['is_active'] ? 'Disable' : 'Enable' ?>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Campus Rooms & Laboratories -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <span class="fw-bold small">Campus Rooms & Laboratories</span>
+            </div>
+            <div class="card-body p-4">
+                <form action="<?= site_url('academic-setup/room') ?>" method="post" class="row g-2 mb-4">
+                    <?= csrf_field() ?>
+                    <div class="col-md-2">
+                        <input type="text" name="room_code" class="form-control form-control-sm" placeholder="Code (e.g. RM-201)" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" name="room_name" class="form-control form-control-sm" placeholder="Room Name / Building" required>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="room_type" class="form-select form-select-sm" required>
+                            <option value="Lecture Room">Lecture Room</option>
+                            <option value="Computer Lab">Computer Lab</option>
+                            <option value="Science Lab">Science Lab</option>
+                            <option value="Daycare / Playroom">Daycare / Playroom</option>
+                            <option value="Gym / Court">Gym / Court</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" name="capacity" class="form-control form-control-sm" value="40" min="1" placeholder="Capacity" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">+ Add Room</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Room Code</th>
+                                <th>Room Name</th>
+                                <th>Type</th>
+                                <th>Capacity</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($rooms as $rm): ?>
+                                <tr>
+                                    <td class="fw-bold text-brand small"><?= esc($rm['room_code']) ?></td>
+                                    <td class="small fw-medium"><?= esc($rm['room_name']) ?></td>
+                                    <td class="small text-muted"><?= esc($rm['room_type']) ?></td>
+                                    <td class="small"><?= esc($rm['capacity']) ?> seats</td>
+                                    <td>
+                                        <span class="badge rounded-pill <?= $rm['is_active'] ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-secondary border' ?>">
+                                            <?= $rm['is_active'] ? 'Available' : 'Inactive' ?>
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form action="<?= site_url('academic-setup/room/toggle/' . $rm['id']) ?>" method="post">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="btn btn-sm btn-light border">
+                                                <?= $rm['is_active'] ? 'Disable' : 'Enable' ?>
                                             </button>
                                         </form>
                                     </td>

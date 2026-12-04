@@ -35,8 +35,8 @@
 
             <button type="submit" class="btn btn-sm btn-light border fw-semibold px-3">Filter</button>
             <a href="<?= site_url('export/enrollments') ?>" class="btn btn-light border btn-sm px-3 py-2 fw-semibold">
-    <i class="bi bi-file-earmark-excel text-success me-1"></i> Export Excel
-</a>
+                <i class="bi bi-file-earmark-excel text-success me-1"></i> Export Excel
+            </a>
         </form>
     </div>
 
@@ -91,14 +91,19 @@
                                 <span class="badge rounded-pill <?= $statusBadge ?>"><?= esc($e['status']) ?></span>
                             </td>
                             <td class="text-end">
-                                <form action="<?= site_url('enrollments/status/' . $e['id']) ?>" method="post" class="d-inline-flex gap-1">
-                                    <?= csrf_field() ?>
-                                    <select name="status" class="form-select form-select-sm" style="width: 120px;" onchange="this.form.submit()">
-                                        <?php foreach (['Pending', 'Assessed', 'Enrolled', 'Cancelled'] as $st): ?>
-                                            <option value="<?= $st ?>" <?= $e['status'] === $st ? 'selected' : '' ?>><?= $st ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </form>
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a href="<?= site_url('print/cor/' . $e['id']) ?>" target="_blank" class="btn btn-sm btn-light border" title="Print Certificate of Registration">
+                                        <i class="bi bi-printer text-brand me-1"></i> COR
+                                    </a>
+                                    <form action="<?= site_url('enrollments/status/' . $e['id']) ?>" method="post" class="d-inline-flex">
+                                        <?= csrf_field() ?>
+                                        <select name="status" class="form-select form-select-sm" style="width: 118px;" onchange="this.form.submit()">
+                                            <?php foreach (['Pending', 'Assessed', 'Enrolled', 'Cancelled'] as $st): ?>
+                                                <option value="<?= $st ?>" <?= $e['status'] === $st ? 'selected' : '' ?>><?= $st ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>

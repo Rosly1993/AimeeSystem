@@ -18,6 +18,13 @@ class DocumentRequestModel extends Model
         'copies',
         'proof_of_payment',
         'payment_ref_no',
+        'teacher_clearance',
+        'teacher_remarks',
+        'teacher_cleared_by',
+        'accounting_clearance',
+        'accounting_remarks',
+        'accounting_cleared_by',
+        'registrar_clearance',
         'status',
         'registrar_remarks',
         'processed_by',
@@ -66,7 +73,7 @@ class DocumentRequestModel extends Model
         return max(0.0, $totalBilled - $totalPaid);
     }
 
-    public function getRequestsWithStudent(?string $status = null, ?string $search = null)
+    public function getRequestsForRole(string $role, int $userId, ?string $status = null, ?string $search = null): array
     {
         $builder = $this->select('
                 document_requests.*,
@@ -76,14 +83,36 @@ class DocumentRequestModel extends Model
                 academic_years.school_year,
                 academic_years.semester,
                 grade_levels.level_name,
-                users.full_name AS processed_by_name
+                t_user.full_name AS teacher_approver_name,
+                a_user.full_name AS accounting_approver_name,
+                r_user.full_name AS processed_by_name
             ')
             ->join('students', 'students.id = document_requests.student_id')
             ->join('enrollments', 'enrollments.id = document_requests.enrollment_id', 'left')
             ->join('academic_years', 'academic_years.id = enrollments.academic_year_id', 'left')
             ->join('grade_levels', 'grade_levels.id = enrollments.grade_level_id', 'left')
-            ->join('users', 'users.id = document_requests.processed_by', 'left')
+            ->join('users t_user', 't_user.id = document_requests.teacher_cleared_by', 'left')
+            ->join('users a_user', 'a_user.id = document_requests.accounting_cleared_by', 'left')
+            ->join('users r_user', 'r_user.id = document_requests.processed_by', 'left')
             ->orderBy('document_requests.id', 'DESC');
+
+        // Teachers only see requests for students enrolled in their assigned subjects
+        if ($role === 'teacher') {
+            $db = \Config\Database::connect();
+            $subQuery = $db->table('enrollments e')
+                ->select('DISTINCT(e.student_id)', false)
+                ->join('enrollment_subjects es', 'es.enrollment_id = e.id')
+                ->join('teacher_loads tl', 'tl.id = es.teacher_load_id')
+                ->where('tl.teacher_id', $userId)
+                ->get()
+                ->getResultArray();
+
+            $studentIds = array_column($subQuery, 'student_id');
+            if (empty($studentIds)) {
+                return [];
+            }
+            $builder->whereIn('document_requests.student_id', $studentIds);
+        }
 
         if ($status) {
             $builder->where('document_requests.status', $status);

@@ -362,13 +362,20 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-
-            <ul class="nav flex-column mb-auto">
+<ul class="nav flex-column mb-auto">
                 <li class="nav-item">
                     <a href="<?= site_url('dashboard') ?>" class="nav-link <?= $currentUri === 'dashboard' ? 'active' : '' ?>">
                         <i class="bi bi-grid-1x2"></i> Overview
                     </a>
                 </li>
+
+                <?php if (in_array($role, ['admin', 'registrar', 'accounting', 'teacher'])): ?>
+                    <li class="nav-item">
+                        <a href="<?= site_url('document-requests') ?>" class="nav-link <?= str_starts_with($currentUri, 'document-requests') ? 'active' : '' ?>">
+                            <i class="bi bi-shield-check"></i> Document Clearance
+                        </a>
+                    </li>
+                <?php endif; ?>
 
                 <?php if (in_array($role, ['admin', 'registrar'])): ?>
                     <li class="nav-group-label">Admissions & Records</li>
@@ -387,11 +394,6 @@
                             <i class="bi bi-tags"></i> Subject Tagging
                         </a>
                     </li>
-                    <li class="nav-item">
-    <a href="<?= site_url('document-requests') ?>" class="nav-link <?= str_starts_with($currentUri, 'document-requests') ? 'active' : '' ?>">
-        <i class="bi bi-file-earmark-check"></i> Document Requests
-    </a>
-</li>
                 <?php endif; ?>
 
                 <?php if (in_array($role, ['admin', 'registrar', 'teacher'])): ?>
@@ -401,6 +403,11 @@
                             <i class="bi bi-person-workspace"></i> Teacher Loads
                         </a>
                     </li>
+                    <li class="nav-item">
+                     <a href="<?= site_url('grades') ?>" class="nav-link <?= str_starts_with($currentUri, 'grades') ? 'active' : '' ?>">
+                         <i class="bi bi-award"></i> Grade Encoding
+                     </a>
+                 </li>
                 <?php endif; ?>
 
                 <?php if (in_array($role, ['admin', 'accounting'])): ?>
@@ -420,10 +427,10 @@
                         </a>
                     </li>
                     <li class="nav-item">
-    <a href="<?= site_url('my-documents') ?>" class="nav-link <?= str_starts_with($currentUri, 'my-documents') ? 'active' : '' ?>">
-        <i class="bi bi-file-earmark-arrow-up"></i> Request Documents
-    </a>
-</li>
+                        <a href="<?= site_url('my-documents') ?>" class="nav-link <?= str_starts_with($currentUri, 'my-documents') ? 'active' : '' ?>">
+                            <i class="bi bi-file-earmark-arrow-up"></i> Request Documents
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a href="<?= site_url('my-balance') ?>" class="nav-link <?= str_starts_with($currentUri, 'my-balance') ? 'active' : '' ?>">
                             <i class="bi bi-wallet2"></i> My Balance

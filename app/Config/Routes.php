@@ -10,11 +10,12 @@ $routes->get('logout', 'AuthController::logout');
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('dashboard', 'DashboardController::index');
 
-    $routes->group('document-requests', ['filter' => 'role:admin,registrar'], static function ($routes) {
-        $routes->get('/', 'DocumentRequestController::registrarIndex');
-        $routes->post('status/(:num)', 'DocumentRequestController::updateStatus/$1');
-    });
-
+   $routes->group('document-requests', ['filter' => 'role:admin,registrar,accounting,teacher'], static function ($routes) {
+     $routes->get('/', 'DocumentRequestController::clearanceIndex');
+     $routes->post('teacher/(:num)', 'DocumentRequestController::approveTeacher/$1', ['filter' => 'role:admin,teacher']);
+     $routes->post('accounting/(:num)', 'DocumentRequestController::approveAccounting/$1', ['filter' => 'role:admin,accounting']);
+     $routes->post('status/(:num)', 'DocumentRequestController::updateStatus/$1', ['filter' => 'role:admin,registrar']);
+ });
     $routes->group('students', ['filter' => 'role:admin,registrar'], static function ($routes) {
         $routes->get('/', 'StudentController::index');
         $routes->get('create', 'StudentController::create');
@@ -53,13 +54,15 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         $routes->post('fees/store', 'AccountingController::storeFeeSchedule');
     });
 
-    $routes->group('academic-setup', ['filter' => 'role:admin'], static function ($routes) {
+  $routes->group('academic-setup', ['filter' => 'role:admin'], static function ($routes) {
         $routes->get('/', 'AcademicSetupController::index');
         $routes->post('term', 'AcademicSetupController::storeTerm');
         $routes->post('term/activate/(:num)', 'AcademicSetupController::activateTerm/$1');
         $routes->post('program', 'AcademicSetupController::storeProgram');
         $routes->post('program/toggle/(:num)', 'AcademicSetupController::toggleProgram/$1');
         $routes->post('section', 'AcademicSetupController::storeSection');
+        $routes->post('room', 'AcademicSetupController::storeRoom');
+        $routes->post('room/toggle/(:num)', 'AcademicSetupController::toggleRoom/$1');
     });
 
     $routes->group('users', ['filter' => 'role:admin'], static function ($routes) {
@@ -86,4 +89,15 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         $routes->get('enrollments', 'ExportController::enrollments');
         $routes->get('balances', 'ExportController::balances');
     });
+
+    $routes->group('grades', ['filter' => 'role:admin,registrar,teacher'], static function ($routes) {
+     $routes->get('/', 'GradeController::index');
+     $routes->get('class/(:num)', 'GradeController::show/$1');
+     $routes->post('save/(:num)', 'GradeController::save/$1');
+ });
+ $routes->group('print', static function ($routes) {
+     $routes->get('cor/(:num)', 'PrintController::cor/$1');
+     $routes->get('receipt/(:num)', 'PrintController::receipt/$1');
+     $routes->get('clearance/(:num)', 'PrintController::clearance/$1');
+ });
 });

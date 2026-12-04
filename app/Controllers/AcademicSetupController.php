@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\AcademicYearModel;
 use App\Models\GradeLevelModel;
 use App\Models\ProgramModel;
+use App\Models\RoomModel;
 use App\Models\SectionModel;
 
 class AcademicSetupController extends BaseController
@@ -25,6 +26,7 @@ class AcademicSetupController extends BaseController
             'gradeLevels' => (new GradeLevelModel())->orderBy('sort_order', 'ASC')->findAll(),
             'programs'    => (new ProgramModel())->orderBy('department', 'ASC')->orderBy('code', 'ASC')->findAll(),
             'sections'    => $sections,
+            'rooms'       => (new RoomModel())->orderBy('room_code', 'ASC')->findAll(),
         ]);
     }
 
@@ -61,7 +63,6 @@ class AcademicSetupController extends BaseController
             return redirect()->back()->with('error', 'Academic term not found.');
         }
 
-        // Set all terms inactive, then activate the selected one
         $model->where('id >', 0)->set(['is_active' => 0])->update();
         $model->update($id, ['is_active' => 1]);
 
@@ -122,5 +123,41 @@ class AcademicSetupController extends BaseController
         ]);
 
         return redirect()->to('/academic-setup')->with('success', 'Class section created.');
+    }
+
+    public function storeRoom()
+    {
+        $rules = [
+            'room_code' => 'required|max_length[30]|is_unique[rooms.room_code]',
+            'room_name' => 'required|max_length[100]',
+            'room_type' => 'required|in_list[Lecture Room,Computer Lab,Science Lab,Daycare / Playroom,Gym / Court]',
+            'capacity'  => 'required|integer|greater_than[0]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        (new RoomModel())->save([
+            'room_code' => strtoupper(trim((string) $this->request->getPost('room_code'))),
+            'room_name' => trim((string) $this->request->getPost('room_name')),
+            'room_type' => $this->request->getPost('room_type'),
+            'capacity'  => (int) $this->request->getPost('capacity'),
+            'is_active' => 1,
+        ]);
+
+        return redirect()->to('/academic-setup')->with('success', 'Campus room added.');
+    }
+
+    public function toggleRoom($id)
+    {
+        $model = new RoomModel();
+        $room  = $model->find($id);
+
+        if ($room) {
+            $model->update($id, ['is_active' => $room['is_active'] ? 0 : 1]);
+        }
+
+        return redirect()->to('/academic-setup')->with('success', 'Room status updated.');
     }
 }

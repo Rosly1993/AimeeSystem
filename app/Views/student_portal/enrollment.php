@@ -50,10 +50,13 @@
                     <div class="text-muted small">School Year & Term</div>
                     <div class="fw-semibold"><?= esc("{$selectedEnrollment['semester']} • SY {$selectedEnrollment['school_year']}") ?></div>
                 </div>
-                <div class="col-md-3 text-md-end">
+                <div class="col-md-3 text-md-end d-flex flex-wrap justify-content-md-end align-items-center gap-2">
                     <span class="badge bg-brand-tint rounded-pill px-3 py-2">
                         Status: <?= esc($selectedEnrollment['status']) ?>
                     </span>
+                    <a href="<?= site_url('print/cor/' . $selectedEnrollment['id']) ?>" target="_blank" class="btn btn-sm btn-light border fw-semibold">
+                        <i class="bi bi-printer text-brand me-1"></i> Print COR
+                    </a>
                 </div>
             </div>
         </div>
@@ -61,7 +64,7 @@
 
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-bold small">Official Study Load</span>
+            <span class="fw-bold small">Official Study Load & Grades</span>
             <span class="small fw-semibold text-muted">Total Units: <strong class="text-dark"><?= number_format($totalUnits, 1) ?></strong></span>
         </div>
         <div class="table-responsive">
@@ -73,18 +76,31 @@
                         <th>Units</th>
                         <th>Schedule & Room</th>
                         <th>Instructor</th>
-                        <th class="text-end">Final Grade</th>
+                        <th class="text-center">Prelim</th>
+                        <th class="text-center">Midterm</th>
+                        <th class="text-center">Finals</th>
+                        <th class="text-center">Final Grade</th>
+                        <th class="text-end">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($taggedSubjects)): ?>
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-5 small">
+                            <td colspan="10" class="text-center text-muted py-5 small">
                                 No subjects have been tagged to your enrollment yet.
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($taggedSubjects as $sub): ?>
+                            <?php
+                                $remarks = $sub['remarks'] ?? '';
+                                $remBadge = match ($remarks) {
+                                    'Passed'            => 'bg-success-subtle text-success border border-success-subtle',
+                                    'Failed', 'Dropped' => 'bg-danger-subtle text-danger border border-danger-subtle',
+                                    'INC'               => 'bg-gold-tint border border-warning-subtle',
+                                    default             => 'bg-light text-muted border',
+                                };
+                            ?>
                             <tr>
                                 <td class="fw-bold text-brand"><?= esc($sub['subject_code']) ?></td>
                                 <td class="fw-medium small"><?= esc($sub['subject_name']) ?></td>
@@ -94,8 +110,20 @@
                                     <div class="text-muted" style="font-size: 0.74rem;">Room: <?= esc($sub['room'] ?: 'TBA') ?></div>
                                 </td>
                                 <td class="small"><?= esc($sub['teacher_name'] ?? 'TBA') ?></td>
-                                <td class="text-end fw-bold">
-                                    <?= $sub['final_grade'] ? esc($sub['final_grade']) : '<span class="text-muted fw-normal small">In Progress</span>' ?>
+                                <td class="text-center small text-muted">
+                                    <?= isset($sub['prelim_grade']) && $sub['prelim_grade'] !== null ? number_format((float) $sub['prelim_grade'], 2) : '—' ?>
+                                </td>
+                                <td class="text-center small text-muted">
+                                    <?= isset($sub['midterm_grade']) && $sub['midterm_grade'] !== null ? number_format((float) $sub['midterm_grade'], 2) : '—' ?>
+                                </td>
+                                <td class="text-center small text-muted">
+                                    <?= isset($sub['final_term_grade']) && $sub['final_term_grade'] !== null ? number_format((float) $sub['final_term_grade'], 2) : '—' ?>
+                                </td>
+                                <td class="text-center fw-bold">
+                                    <?= isset($sub['final_grade']) && $sub['final_grade'] !== null ? number_format((float) $sub['final_grade'], 2) : '<span class="text-muted fw-normal small">—</span>' ?>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge rounded-pill <?= $remBadge ?>"><?= esc($remarks ?: 'In Progress') ?></span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
