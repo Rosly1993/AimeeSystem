@@ -11,7 +11,7 @@
  Target Server Version : 101115 (10.11.15-MariaDB)
  File Encoding         : 65001
 
- Date: 04/12/2026 10:12:14
+ Date: 04/12/2026 13:56:36
 */
 
 SET NAMES utf8mb4;
@@ -53,6 +53,13 @@ CREATE TABLE `document_requests`  (
   `copies` int NOT NULL DEFAULT 1,
   `proof_of_payment` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `payment_ref_no` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `teacher_clearance` enum('Pending','Approved','Hold') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT 'Pending',
+  `teacher_remarks` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `teacher_cleared_by` int UNSIGNED NULL DEFAULT NULL,
+  `accounting_clearance` enum('Pending','Approved','Hold') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT 'Pending',
+  `accounting_remarks` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `accounting_cleared_by` int UNSIGNED NULL DEFAULT NULL,
+  `registrar_clearance` enum('Pending','Approved','Hold') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT 'Pending',
   `status` enum('Pending Verification','Processing','Ready for Pickup','Released','Rejected') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Pending Verification',
   `registrar_remarks` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
   `processed_by` int UNSIGNED NULL DEFAULT NULL,
@@ -67,13 +74,14 @@ CREATE TABLE `document_requests`  (
   CONSTRAINT `document_requests_enrollment_id_foreign` FOREIGN KEY (`enrollment_id`) REFERENCES `enrollments` (`id`) ON DELETE CASCADE ON UPDATE SET NULL,
   CONSTRAINT `document_requests_processed_by_foreign` FOREIGN KEY (`processed_by`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE SET NULL,
   CONSTRAINT `document_requests_student_id_foreign` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of document_requests
 -- ----------------------------
-INSERT INTO `document_requests` VALUES (1, 'DOC-2026-00001', 1, NULL, 'Copy of Grades', 'test', 1, 'uploads/payment_proofs/proof_1_1796210949_6a19fe9e0a05e42680f8.png', '123-098', 'Ready for Pickup', 'claim na', 2, NULL, '2026-12-02 11:29:09', '2026-12-02 11:30:33');
-INSERT INTO `document_requests` VALUES (2, 'DOC-2026-00002', 1, 2, 'Good Moral Certificate', 'test', 1, 'uploads/payment_proofs/proof_1_1796211489_3975fff0483da7abea1f.pdf', '123-098', 'Processing', NULL, 1, NULL, '2026-12-02 11:38:09', '2026-12-02 11:39:22');
+INSERT INTO `document_requests` VALUES (1, 'DOC-2026-00001', 1, NULL, 'Copy of Grades', 'test', 1, 'uploads/payment_proofs/proof_1_1796210949_6a19fe9e0a05e42680f8.png', '123-098', 'Approved', NULL, 4, 'Pending', NULL, NULL, 'Pending', 'Ready for Pickup', 'claim na', 2, NULL, '2026-12-02 11:29:09', '2026-12-04 05:25:28');
+INSERT INTO `document_requests` VALUES (2, 'DOC-2026-00002', 1, 2, 'Good Moral Certificate', 'test', 1, 'uploads/payment_proofs/proof_1_1796211489_3975fff0483da7abea1f.pdf', '123-098', 'Approved', NULL, 4, 'Pending', NULL, NULL, 'Pending', 'Processing', NULL, 1, NULL, '2026-12-02 11:38:09', '2026-12-04 05:25:21');
+INSERT INTO `document_requests` VALUES (3, 'DOC-2026-00003', 1, 2, 'Diploma', 'test', 1, 'uploads/payment_proofs/proof_1_1796361402_e34657714b0f5aecc751.pdf', '123-098', 'Approved', NULL, 4, 'Pending', NULL, NULL, 'Pending', 'Pending Verification', NULL, NULL, NULL, '2026-12-04 05:16:42', '2026-12-04 05:25:17');
 
 -- ----------------------------
 -- Table structure for enrollment_subjects
@@ -86,17 +94,21 @@ CREATE TABLE `enrollment_subjects`  (
   `final_grade` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
+  `prelim_grade` decimal(5, 2) NULL DEFAULT NULL,
+  `midterm_grade` decimal(5, 2) NULL DEFAULT NULL,
+  `final_term_grade` decimal(5, 2) NULL DEFAULT NULL,
+  `remarks` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `enrollment_subjects_enrollment_id_foreign`(`enrollment_id` ASC) USING BTREE,
   INDEX `enrollment_subjects_teacher_load_id_foreign`(`teacher_load_id` ASC) USING BTREE,
   CONSTRAINT `enrollment_subjects_enrollment_id_foreign` FOREIGN KEY (`enrollment_id`) REFERENCES `enrollments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `enrollment_subjects_teacher_load_id_foreign` FOREIGN KEY (`teacher_load_id`) REFERENCES `teacher_loads` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of enrollment_subjects
 -- ----------------------------
-INSERT INTO `enrollment_subjects` VALUES (1, 2, 1, NULL, '2026-12-02 11:54:45', '2026-12-02 11:54:45');
+INSERT INTO `enrollment_subjects` VALUES (2, 2, 2, '83.35', '2026-12-04 05:22:57', '2026-12-04 05:35:10', 50.04, 100.00, 100.00, 'Passed');
 
 -- ----------------------------
 -- Table structure for enrollments
@@ -238,7 +250,7 @@ CREATE TABLE `migrations`  (
   `time` int NOT NULL,
   `batch` int UNSIGNED NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of migrations
@@ -251,6 +263,9 @@ INSERT INTO `migrations` VALUES (5, '2026-11-26-104001', 'App\\Database\\Migrati
 INSERT INTO `migrations` VALUES (6, '2026-11-26-112635', 'App\\Database\\Migrations\\AddProfileImageToUsers', 'default', 'App', 1795692425, 6);
 INSERT INTO `migrations` VALUES (7, '2026-12-02-112029', 'App\\Database\\Migrations\\CreateDocumentRequestsTable', 'default', 'App', 1796210462, 7);
 INSERT INTO `migrations` VALUES (8, '2026-12-02-113440', 'App\\Database\\Migrations\\AddEnrollmentIdToDocumentRequests', 'default', 'App', 1796211298, 8);
+INSERT INTO `migrations` VALUES (9, '2026-12-04-031016', 'App\\Database\\Migrations\\AddRoomsAndScheduleFields', 'default', 'App', 1796353867, 9);
+INSERT INTO `migrations` VALUES (10, '2026-12-04-051027', 'App\\Database\\Migrations\\AddMultiRoleClearanceToDocumentRequests', 'default', 'App', 1796361066, 10);
+INSERT INTO `migrations` VALUES (11, '2026-12-04-053134', 'App\\Database\\Migrations\\AddGradesToEnrollmentSubjects', 'default', 'App', 1796362320, 11);
 
 -- ----------------------------
 -- Table structure for payments
@@ -307,6 +322,32 @@ INSERT INTO `programs` VALUES (5, 'College', 'BSBA', 'Bachelor of Science in Bus
 INSERT INTO `programs` VALUES (6, 'College', 'BSED', 'Bachelor of Secondary Education', 1, NULL, NULL);
 
 -- ----------------------------
+-- Table structure for rooms
+-- ----------------------------
+DROP TABLE IF EXISTS `rooms`;
+CREATE TABLE `rooms`  (
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `room_code` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `room_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `room_type` enum('Lecture Room','Computer Lab','Science Lab','Daycare / Playroom','Gym / Court') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Lecture Room',
+  `capacity` int NOT NULL DEFAULT 40,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime NULL DEFAULT NULL,
+  `updated_at` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `room_code`(`room_code` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of rooms
+-- ----------------------------
+INSERT INTO `rooms` VALUES (1, 'RM-101', 'Room 101 (Main Building)', 'Lecture Room', 40, 1, '2026-12-04 03:11:07', NULL);
+INSERT INTO `rooms` VALUES (2, 'RM-102', 'Room 102 (Main Building)', 'Lecture Room', 40, 1, '2026-12-04 03:11:07', NULL);
+INSERT INTO `rooms` VALUES (3, 'CLAB-1', 'Computer Laboratory 1', 'Computer Lab', 35, 1, '2026-12-04 03:11:07', NULL);
+INSERT INTO `rooms` VALUES (4, 'SLAB-1', 'Science Laboratory 1', 'Science Lab', 35, 1, '2026-12-04 03:11:07', NULL);
+INSERT INTO `rooms` VALUES (5, 'DC-PLAY', 'Daycare Activity Room', 'Daycare / Playroom', 25, 1, '2026-12-04 03:11:07', NULL);
+
+-- ----------------------------
 -- Table structure for sections
 -- ----------------------------
 DROP TABLE IF EXISTS `sections`;
@@ -351,132 +392,3 @@ CREATE TABLE `student_assessments`  (
   CONSTRAINT `student_assessments_assessed_by_foreign` FOREIGN KEY (`assessed_by`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE SET NULL,
   CONSTRAINT `student_assessments_enrollment_id_foreign` FOREIGN KEY (`enrollment_id`) REFERENCES `enrollments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of student_assessments
--- ----------------------------
-
--- ----------------------------
--- Table structure for students
--- ----------------------------
-DROP TABLE IF EXISTS `students`;
-CREATE TABLE `students`  (
-  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` int UNSIGNED NULL DEFAULT NULL,
-  `student_no` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `lrn` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `student_type` enum('New','Old','Transferee') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'New',
-  `first_name` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `middle_name` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `last_name` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `suffix` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `gender` enum('Male','Female') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `birth_date` date NOT NULL,
-  `contact_no` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `email` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL,
-  `guardian_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `guardian_contact` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `previous_school` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `last_grade_completed` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `created_at` datetime NULL DEFAULT NULL,
-  `updated_at` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `student_no`(`student_no` ASC) USING BTREE,
-  INDEX `students_user_id_foreign`(`user_id` ASC) USING BTREE,
-  CONSTRAINT `students_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE SET NULL
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of students
--- ----------------------------
-INSERT INTO `students` VALUES (1, 6, '2026-00001', NULL, 'Old', 'ROSLY', 'BARLONGAY', 'RAPADA', NULL, 'Male', '2026-09-02', '1119111', 'TEST@GMAIL.COM', 'TEST', 'TEST GUARDIAN', '1119111-1', NULL, NULL, '2026-11-25 11:41:20', '2026-11-26 11:02:11');
-
--- ----------------------------
--- Table structure for subjects
--- ----------------------------
-DROP TABLE IF EXISTS `subjects`;
-CREATE TABLE `subjects`  (
-  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
-  `subject_code` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `subject_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `units` decimal(4, 1) NOT NULL DEFAULT 3.0,
-  `grade_level_id` int UNSIGNED NOT NULL,
-  `program_id` int UNSIGNED NULL DEFAULT NULL,
-  `semester` enum('Full Year','1st Semester','2nd Semester','Summer') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '1st Semester',
-  `created_at` datetime NULL DEFAULT NULL,
-  `updated_at` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `subjects_grade_level_id_foreign`(`grade_level_id` ASC) USING BTREE,
-  INDEX `subjects_program_id_foreign`(`program_id` ASC) USING BTREE,
-  CONSTRAINT `subjects_grade_level_id_foreign` FOREIGN KEY (`grade_level_id`) REFERENCES `grade_levels` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `subjects_program_id_foreign` FOREIGN KEY (`program_id`) REFERENCES `programs` (`id`) ON DELETE CASCADE ON UPDATE SET NULL
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of subjects
--- ----------------------------
-INSERT INTO `subjects` VALUES (1, 'IT-101', 'Introduction to Computing', 3.0, 16, 4, '1st Semester', NULL, NULL);
-INSERT INTO `subjects` VALUES (2, 'IT-102', 'Computer Programming 1', 3.0, 16, 4, '1st Semester', NULL, NULL);
-INSERT INTO `subjects` VALUES (3, 'GE-101', 'Understanding the Self', 3.0, 16, 4, '1st Semester', NULL, NULL);
-
--- ----------------------------
--- Table structure for teacher_loads
--- ----------------------------
-DROP TABLE IF EXISTS `teacher_loads`;
-CREATE TABLE `teacher_loads`  (
-  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
-  `academic_year_id` int UNSIGNED NOT NULL,
-  `subject_id` int UNSIGNED NOT NULL,
-  `teacher_id` int UNSIGNED NULL DEFAULT NULL,
-  `section_id` int UNSIGNED NULL DEFAULT NULL,
-  `schedule` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `room` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `created_at` datetime NULL DEFAULT NULL,
-  `updated_at` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `teacher_loads_academic_year_id_foreign`(`academic_year_id` ASC) USING BTREE,
-  INDEX `teacher_loads_subject_id_foreign`(`subject_id` ASC) USING BTREE,
-  INDEX `teacher_loads_teacher_id_foreign`(`teacher_id` ASC) USING BTREE,
-  INDEX `teacher_loads_section_id_foreign`(`section_id` ASC) USING BTREE,
-  CONSTRAINT `teacher_loads_academic_year_id_foreign` FOREIGN KEY (`academic_year_id`) REFERENCES `academic_years` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `teacher_loads_section_id_foreign` FOREIGN KEY (`section_id`) REFERENCES `sections` (`id`) ON DELETE CASCADE ON UPDATE SET NULL,
-  CONSTRAINT `teacher_loads_subject_id_foreign` FOREIGN KEY (`subject_id`) REFERENCES `subjects` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `teacher_loads_teacher_id_foreign` FOREIGN KEY (`teacher_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE SET NULL
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of teacher_loads
--- ----------------------------
-INSERT INTO `teacher_loads` VALUES (1, 1, 1, 4, NULL, 'MWF 8:00 -9:00', 'Room201', '2026-12-02 11:54:22', '2026-12-02 11:54:22');
-
--- ----------------------------
--- Table structure for users
--- ----------------------------
-DROP TABLE IF EXISTS `users`;
-CREATE TABLE `users`  (
-  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
-  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `email` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `profile_image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `role` enum('admin','registrar','accounting','teacher','student') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'registrar',
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` datetime NULL DEFAULT NULL,
-  `updated_at` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `username`(`username` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
--- ----------------------------
--- Records of users
--- ----------------------------
-INSERT INTO `users` VALUES (1, 'admin', 'System Administrator', 'admin@aimeesystem.test', 'uploads/avatars/avatar_1_1795692666_3b33e5c789c8b9c6684b.jpg', '$2y$12$tdIDZKwIAotyvWHvnJ5nXOSUAlL1s9FfjJ/FGHftRlwX5YihVGvSe', 'admin', 1, '2026-11-25 11:21:06', '2026-11-26 11:31:06');
-INSERT INTO `users` VALUES (2, 'registrar', 'Head Registrar', 'registrar@aimeesystem.test', NULL, '$2y$12$2h9v5qzyJaFJyxMSFIBwGuFoTklXAOHIglduJIsrTgTg22eQuEuje', 'registrar', 1, '2026-11-25 11:21:06', NULL);
-INSERT INTO `users` VALUES (3, 'prof.santos', 'Prof. Maria Santos', 'santos@aimeesystem.test', NULL, '$2y$12$J9OiFN6XyEqcVLYg8ZOrWuSn..hbuSvpfdxUc1WuHJt7BG3MU3LhO', 'teacher', 1, '2026-11-26 10:33:47', '2026-11-26 11:08:51');
-INSERT INTO `users` VALUES (4, 'prof.reyes', 'Engr. Carlo Reyes', 'reyes@aimeesystem.test', NULL, '$2y$12$4FNVld9qiizJd6aYyuab2edSr28UFkj9ezps3Lco77.yqAiFc7VEW', 'teacher', 1, '2026-11-26 10:33:47', NULL);
-INSERT INTO `users` VALUES (5, 'accounting', 'Campus Cashier / Accounting', 'accounting@aimeesystem.test', NULL, '$2y$12$SoQn149qLf/quJttCdHZJ.KgJ1DNz1fWU2Fr6Ss5W2NHVb4rWNUOq', 'accounting', 1, '2026-11-26 10:41:08', NULL);
-INSERT INTO `users` VALUES (6, '2026-00001', 'ROSLY RAPADA', 'rosly.rapada1@nidec.com', NULL, '$2y$12$VLQYR0GUo1AAEKxA5eoPI.5fA1pKoIfIFG3MiC36Ox6UAEy1paTK6', 'student', 1, '2026-11-26 10:57:45', '2026-11-26 10:57:45');
-
-SET FOREIGN_KEY_CHECKS = 1;
